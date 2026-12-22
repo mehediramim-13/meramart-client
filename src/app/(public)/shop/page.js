@@ -36,12 +36,13 @@ function ShopContent() {
   const { filters, updateFilters, clearFilters, activeFilterCount } =
     useShopFilters();
   const [searchDraft, setSearchDraft] = useState(filters.search);
+  const [syncedSearch, setSyncedSearch] = useState(filters.search);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // Sync draft when URL search changes externally (e.g. Clear All)
-  useEffect(() => {
+  if (syncedSearch !== filters.search) {
+    setSyncedSearch(filters.search);
     setSearchDraft(filters.search);
-  }, [filters.search]);
+  }
 
   // Debounce typing into URL
   useEffect(() => {

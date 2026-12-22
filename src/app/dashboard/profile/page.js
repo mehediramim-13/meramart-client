@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,9 +33,15 @@ export default function ProfilePage() {
 
   const [editing, setEditing] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
-  const timerRef = useRef(null);
 
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+  useEffect(() => {
+    if (!savedSuccess) return;
+    const t = setTimeout(() => {
+      setSavedSuccess(false);
+      setEditing(false);
+    }, 900);
+    return () => clearTimeout(t);
+  }, [savedSuccess]);
 
   const {
     register,
@@ -80,11 +86,6 @@ export default function ProfilePage() {
 
       setSavedSuccess(true);
       toast.success("Profile updated successfully");
-      clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
-        setSavedSuccess(false);
-        setEditing(false);
-      }, 900);
     } catch (err) {
       toast.error(err?.message || "Could not update profile");
     }

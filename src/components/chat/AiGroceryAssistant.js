@@ -53,6 +53,7 @@ export default function AiGroceryAssistant() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
+  const idCounterRef = useRef(0);
 
   useEffect(() => {
     if (!open) return;
@@ -75,8 +76,9 @@ export default function AiGroceryAssistant() {
     const text = String(rawText ?? input).trim();
     if (!text || loading) return;
 
+    idCounterRef.current += 1;
     const userMsg = {
-      id: `user-${Date.now()}`,
+      id: `user-${idCounterRef.current}`,
       role: "user",
       content: text,
       products: [],
@@ -96,10 +98,11 @@ export default function AiGroceryAssistant() {
 
     try {
       const res = await sendAiChat({ message: text, history });
+      idCounterRef.current += 1;
       setMessages((prev) => [
         ...prev,
         {
-          id: `ai-${Date.now()}`,
+          id: `ai-${idCounterRef.current}`,
           role: "assistant",
           content:
             res.reply ||
@@ -114,10 +117,11 @@ export default function AiGroceryAssistant() {
           : err?.message ||
             "I couldn't reach the MeraMart assistant right now. Please try again in a moment.";
 
+      idCounterRef.current += 1;
       setMessages((prev) => [
         ...prev,
         {
-          id: `err-${Date.now()}`,
+          id: `err-${idCounterRef.current}`,
           role: "assistant",
           content: friendly,
           products: [],

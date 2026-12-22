@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import gsap from "gsap";
@@ -225,13 +225,23 @@ export default function Hero() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const autoplayPlugin = useRef(
-    Autoplay({ delay: 5600, stopOnInteraction: false, stopOnMouseEnter: true })
+  const emblaPlugins = useMemo(
+    () =>
+      motionSafe
+        ? [
+            Autoplay({
+              delay: 5600,
+              stopOnInteraction: false,
+              stopOnMouseEnter: true,
+            }),
+          ]
+        : [],
+    [motionSafe]
   );
 
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, align: "start", duration: motionSafe ? 28 : 0 },
-    motionSafe ? [autoplayPlugin.current] : []
+    emblaPlugins
   );
 
   useEffect(() => {

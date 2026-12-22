@@ -129,7 +129,7 @@ function CheckoutContent() {
         if (!checkout?.url) {
           throw new Error("Could not initiate Stripe Checkout session");
         }
-        window.location.href = checkout.url;
+        window.location.assign(checkout.url);
         return;
       }
 
