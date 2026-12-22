@@ -16,7 +16,7 @@ export const SPRING_GENTLE = {
 
 export const VIEWPORT_ONCE = {
   once: true,
-  amount: 0.15,
+  amount: "some",
 };
 
 export const fadeRise = {

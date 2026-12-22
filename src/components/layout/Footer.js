@@ -66,7 +66,7 @@ export default function Footer() {
 
   return (
     <footer className="mt-auto border-t border-white/10 bg-footer text-footer-foreground">
-      <div className="container-page py-14 sm:py-16">
+      <div className="container-page pb-24 pt-14 sm:pb-20 sm:pt-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">
             <Link href="/" className="inline-flex">

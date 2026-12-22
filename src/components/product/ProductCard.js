@@ -257,12 +257,12 @@ export default function ProductCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{
-        duration: 0.36,
-        delay: Math.min(index * 0.045, 0.28),
+        duration: 0.28,
+        delay: Math.min(index * 0.03, 0.18),
         ease: EASE_OUT,
       }}
       className="h-full"

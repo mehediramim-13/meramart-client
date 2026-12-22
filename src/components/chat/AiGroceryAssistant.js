@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Bot,
@@ -48,12 +49,14 @@ const WELCOME_MSG = {
 };
 
 export default function AiGroceryAssistant() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([WELCOME_MSG]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef(null);
   const idCounterRef = useRef(0);
+  const hasMobileStickyBar = pathname?.startsWith("/products/");
 
   useEffect(() => {
     if (!open) return;
@@ -142,7 +145,12 @@ export default function AiGroceryAssistant() {
         whileTap={{ scale: 0.95 }}
         aria-label={open ? "Close AI Grocery Assistant" : "Open AI Grocery Assistant"}
         aria-expanded={open}
-        className="fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2.5 rounded-full border border-white/20 bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-lift transition-colors hover:bg-primary-hover sm:bottom-6 sm:right-6"
+        className={cn(
+          "fixed right-5 z-40 inline-flex h-14 items-center gap-2.5 rounded-full border border-white/20 bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-lift transition-colors hover:bg-primary-hover sm:right-6",
+          hasMobileStickyBar
+            ? "bottom-24 lg:bottom-6"
+            : "bottom-5 sm:bottom-6"
+        )}
       >
         {open ? (
           <X className="size-5" aria-hidden="true" />

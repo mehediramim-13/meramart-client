@@ -91,11 +91,11 @@ export default function DashboardShell({ children }) {
 
   async function handleLogout() {
     try {
+      await queryClient.cancelQueries();
       await signOut();
-      queryClient.clear();
+      queryClient.removeQueries();
       toast.success("Signed out");
-      router.push("/");
-      router.refresh();
+      router.replace("/");
     } catch {
       toast.error("Could not sign out");
     }

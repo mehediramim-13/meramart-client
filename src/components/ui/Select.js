@@ -47,6 +47,12 @@ export default function Select({
           id={fieldId}
           aria-invalid={error ? "true" : undefined}
           aria-describedby={error ? `${fieldId}-error` : undefined}
+          style={{
+            appearance: "none",
+            WebkitAppearance: "none",
+            MozAppearance: "none",
+            backgroundImage: "none",
+          }}
           className={cn(
             "min-h-11 w-full appearance-none rounded-xl border bg-surface py-2.5 pl-3.5 pr-10 text-sm text-foreground shadow-soft transition-[border-color,box-shadow] duration-150",
             "border-border hover:border-border-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20",

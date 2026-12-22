@@ -63,22 +63,9 @@ export default function HowItWorks() {
         ease: "none",
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 72%",
-          end: "bottom 68%",
+          start: "top 80%",
+          end: "bottom 70%",
           scrub: 0.6,
-        },
-      });
-
-      gsap.from(".how-step-card", {
-        opacity: 0,
-        y: 22,
-        duration: 0.45,
-        stagger: 0.1,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 75%",
-          once: true,
         },
       });
     },
