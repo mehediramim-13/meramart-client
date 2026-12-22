@@ -15,3 +15,22 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# MeraMart client
+Full requirements are in PROMPT.md. Read it before building or changing a feature.
+
+## Rules
+- JavaScript only, Next.js App Router, Tailwind CSS.
+- Never change the API contract, env names, routes or auth flow.
+- Better Auth only. No custom JWT, no tokens in localStorage.
+- No hardcoded or fake product or dashboard data.
+- Every screen must look premium: reuse the shared Button, ProductCard, colour tokens and section heading.
+- Support light and dark mode, mobile to desktop, and reduced motion.
+- Every data view needs loading, empty and error states.
+- Complete files only, no placeholders or TODOs.
+- Never print or commit secrets or .env files.
+
+## Workflow
+- One feature at a time, then wait for "next".
+- After each feature, run the build, fix errors, and suggest the commit message.
+- Do not commit or push unless asked.
