@@ -6,6 +6,24 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Please enter a valid email address"),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .min(6, "Password must be at least 6 characters")
+      .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+      .regex(/[a-z]/, "Password must contain at least one lowercase letter"),
+    confirmPassword: z.string().min(1, "Please confirm your new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
 export const registerSchema = z.object({
   name: z
     .string()
@@ -93,6 +111,7 @@ export const productFormSchema = z
       .number()
       .int("Stock must be a whole number")
       .min(0, "Stock cannot be negative"),
+    isFeatured: z.boolean().optional().default(false),
     isActive: z.boolean().optional().default(true),
   })
   .refine(

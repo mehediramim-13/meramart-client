@@ -6,10 +6,10 @@ import { inferAdditionalFields } from "better-auth/client/plugins";
 const baseURL =
   typeof window !== "undefined"
     ? window.location.origin
-    : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    : process.env.NEXT_PUBLIC_APP_URL || undefined;
 
 export const authClient = createAuthClient({
-  baseURL,
+  ...(baseURL ? { baseURL } : {}),
   basePath: "/api/auth",
   fetchOptions: {
     credentials: "include",
@@ -26,4 +26,11 @@ export const authClient = createAuthClient({
   ],
 });
 
-export const { useSession, signIn, signUp, signOut } = authClient;
+export const {
+  useSession,
+  signIn,
+  signUp,
+  signOut,
+  requestPasswordReset,
+  resetPassword,
+} = authClient;

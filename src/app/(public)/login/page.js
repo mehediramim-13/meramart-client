@@ -89,14 +89,24 @@ function LoginFormContent() {
             {...register("email")}
           />
 
-          <PasswordField
-            label="Password"
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            required
-            error={errors.password?.message}
-            {...register("password")}
-          />
+          <div className="space-y-1.5">
+            <PasswordField
+              label="Password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              required
+              error={errors.password?.message}
+              {...register("password")}
+            />
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+          </div>
 
           <Button
             type="submit"
