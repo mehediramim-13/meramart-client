@@ -7,6 +7,7 @@ import { Toaster } from "react-hot-toast";
 import ThemeProvider from "./ThemeProvider";
 import InitialLoader from "@/components/layout/InitialLoader";
 import { CartConflictProvider } from "@/hooks/useCart";
+import AiGroceryAssistant from "@/components/chat/AiGroceryAssistant";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -38,6 +39,7 @@ export default function AppProviders({ children }) {
           <CartConflictProvider>
             <InitialLoader />
             {children}
+            <AiGroceryAssistant />
           </CartConflictProvider>
           <Toaster
             position="top-right"
