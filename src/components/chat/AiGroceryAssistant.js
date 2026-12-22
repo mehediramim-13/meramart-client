@@ -100,7 +100,17 @@ export default function AiGroceryAssistant() {
     setLoading(true);
 
     try {
-      const res = await sendAiChat({ message: text, history });
+      let res;
+      try {
+        res = await sendAiChat({ message: text, history });
+      } catch (firstErr) {
+        if (firstErr?.status === 502 || firstErr?.status === 503) {
+          await new Promise((resolve) => setTimeout(resolve, 650));
+          res = await sendAiChat({ message: text, history });
+        } else {
+          throw firstErr;
+        }
+      }
       idCounterRef.current += 1;
       setMessages((prev) => [
         ...prev,
@@ -129,6 +139,7 @@ export default function AiGroceryAssistant() {
           content: friendly,
           products: [],
           isError: true,
+          retryPrompt: text,
         },
       ]);
     } finally {
@@ -237,7 +248,18 @@ export default function AiGroceryAssistant() {
                             : "rounded-bl-md border border-border bg-elevated text-foreground"
                       )}
                     >
-                      {msg.content}
+                      <p>{msg.content}</p>
+                      {msg.isError && msg.retryPrompt && (
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => sendMessage(msg.retryPrompt)}
+                          className="mt-2 inline-flex items-center gap-1 rounded-lg border border-danger/35 bg-surface px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-elevated disabled:opacity-50"
+                        >
+                          <RotateCcw className="size-3" aria-hidden="true" />
+                          Try again
+                        </button>
+                      )}
                     </div>
 
                     {Array.isArray(msg.products) && msg.products.length > 0 && (
