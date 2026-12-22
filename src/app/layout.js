@@ -22,9 +22,9 @@ export const metadata = {
   },
   description:
     "Shop fresh local groceries from trusted neighbourhood stores with fast doorstep delivery, real-time tracking, and smart AI assistance.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
-  ),
+  ...(process.env.NEXT_PUBLIC_APP_URL
+    ? { metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL) }
+    : {}),
 };
 
 export default function RootLayout({ children }) {

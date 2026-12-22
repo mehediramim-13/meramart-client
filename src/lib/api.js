@@ -18,8 +18,11 @@ export function buildQueryString(params = {}) {
   return str ? `?${str}` : "";
 }
 
+const apiBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+
 /**
- * First-party fetch client talking to /api/* (proxied to BACKEND_URL via Next.js rewrites).
+ * First-party fetch client talking to /api/* (proxied to BACKEND_URL via Next.js rewrites)
+ * or NEXT_PUBLIC_API_URL when explicitly configured.
  * Unwraps the shared contract envelope { success, data, meta }.
  */
 export async function apiFetch(path, options = {}) {
@@ -33,7 +36,13 @@ export async function apiFetch(path, options = {}) {
   } = options;
 
   const query = params ? buildQueryString(params) : "";
-  const url = `/api${path.startsWith("/") ? path : `/${path}`}${query}`;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const prefix = apiBase
+    ? apiBase.endsWith("/api")
+      ? apiBase
+      : `${apiBase}/api`
+    : "/api";
+  const url = `${prefix}${normalizedPath}${query}`;
 
   const isFormData =
     typeof FormData !== "undefined" && body instanceof FormData;

@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -25,6 +25,7 @@ import { successCheckLottie } from "@/lib/lottieAnimations";
 import { useMotionSafe } from "@/hooks/useMotionSafe";
 
 function PaymentSuccessContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const motionSafe = useMotionSafe();
@@ -44,8 +45,15 @@ function PaymentSuccessContent() {
     data?.status === "paid" && data?.paymentStatus === "Paid";
 
   useEffect(() => {
+    if (data?.status === "failed") {
+      router.replace("/payment/fail");
+    }
+  }, [data?.status, router]);
+
+  useEffect(() => {
     if (!isVerifiedPaid) return;
     queryClient.invalidateQueries({ queryKey: queryKeys.cart });
+    queryClient.invalidateQueries({ queryKey: queryKeys.customerOverview });
     queryClient.invalidateQueries({ queryKey: ["my-orders"] });
 
     if (motionSafe && !celebratedRef.current) {
