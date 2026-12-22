@@ -122,6 +122,7 @@ function CheckoutContent() {
       });
 
       queryClient.invalidateQueries({ queryKey: queryKeys.cart });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customerOverview });
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
 
       if (values.paymentMethod === PAYMENT_METHOD.STRIPE) {

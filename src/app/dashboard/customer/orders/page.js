@@ -55,6 +55,7 @@ export default function CustomerOrdersPage() {
     onSuccess: () => {
       toast.success("Order cancelled");
       setCancelTarget(null);
+      queryClient.invalidateQueries({ queryKey: queryKeys.customerOverview });
       queryClient.invalidateQueries({ queryKey: ["my-orders"] });
     },
     onError: (err) => {
