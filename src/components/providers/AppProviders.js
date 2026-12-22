@@ -6,6 +6,7 @@ import { MotionConfig } from "motion/react";
 import { Toaster } from "react-hot-toast";
 import ThemeProvider from "./ThemeProvider";
 import InitialLoader from "@/components/layout/InitialLoader";
+import { CartConflictProvider } from "@/hooks/useCart";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -34,8 +35,10 @@ export default function AppProviders({ children }) {
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
         <QueryClientProvider client={queryClient}>
-          <InitialLoader />
-          {children}
+          <CartConflictProvider>
+            <InitialLoader />
+            {children}
+          </CartConflictProvider>
           <Toaster
             position="top-right"
             gutter={10}
