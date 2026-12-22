@@ -1,13 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { ShoppingBasket } from "lucide-react";
 import Button from "./Button";
+import LottieAnimation from "./LottieAnimation";
 import { emptyBasketLottie } from "@/lib/lottieAnimations";
-import { useMotionSafe } from "@/hooks/useMotionSafe";
 import { cn } from "@/lib/cn";
-
-const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 export default function EmptyState({
   icon: Icon = ShoppingBasket,
@@ -18,8 +15,6 @@ export default function EmptyState({
   onAction,
   className,
 }) {
-  const motionSafe = useMotionSafe();
-
   return (
     <div
       className={cn(
@@ -28,14 +23,11 @@ export default function EmptyState({
       )}
     >
       <div className="relative mb-4 flex size-28 items-center justify-center">
-        {motionSafe && (
-          <Lottie
-            animationData={emptyBasketLottie}
-            loop
-            className="pointer-events-none absolute inset-0 size-28"
-            aria-hidden="true"
-          />
-        )}
+        <LottieAnimation
+          animationData={emptyBasketLottie}
+          loop
+          className="pointer-events-none absolute inset-0 size-28"
+        />
         <span className="relative z-10 flex size-14 items-center justify-center rounded-2xl border border-border bg-surface text-primary shadow-soft">
           <Icon className="size-7" aria-hidden="true" />
         </span>
@@ -48,7 +40,7 @@ export default function EmptyState({
         {description}
       </p>
 
-      {(actionLabel && (actionHref || onAction)) && (
+      {actionLabel && (actionHref || onAction) && (
         <div className="mt-6">
           <Button href={actionHref} onClick={onAction} variant="primary">
             {actionLabel}

@@ -1,17 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { Compass, Home, ShoppingBag } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
+import LottieAnimation from "@/components/ui/LottieAnimation";
 import { emptyBasketLottie } from "@/lib/lottieAnimations";
-import { useMotionSafe } from "@/hooks/useMotionSafe";
-
-const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 export default function NotFound() {
-  const motionSafe = useMotionSafe();
-
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 py-16 text-center">
       <div className="mb-8">
@@ -19,14 +14,11 @@ export default function NotFound() {
       </div>
 
       <div className="relative mb-4 flex size-36 items-center justify-center">
-        {motionSafe && (
-          <Lottie
-            animationData={emptyBasketLottie}
-            loop
-            className="pointer-events-none absolute inset-0 size-36"
-            aria-hidden="true"
-          />
-        )}
+        <LottieAnimation
+          animationData={emptyBasketLottie}
+          loop
+          className="pointer-events-none absolute inset-0 size-36"
+        />
         <span className="relative z-10 flex size-16 items-center justify-center rounded-3xl border border-border bg-surface text-primary shadow-lift">
           <Compass className="size-8" aria-hidden="true" />
         </span>

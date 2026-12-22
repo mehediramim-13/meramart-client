@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
-import dynamic from "next/dynamic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -18,13 +17,12 @@ import Button from "@/components/ui/Button";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Skeleton from "@/components/ui/Skeleton";
 import ErrorState from "@/components/ui/ErrorState";
+import LottieAnimation from "@/components/ui/LottieAnimation";
 import { getPaymentSession } from "@/services/payments.service";
 import { queryKeys } from "@/lib/query-keys";
 import { formatBDT, formatDateTime } from "@/lib/format";
 import { successCheckLottie } from "@/lib/lottieAnimations";
 import { useMotionSafe } from "@/hooks/useMotionSafe";
-
-const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
 
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
@@ -117,14 +115,11 @@ function PaymentSuccessContent() {
         {isVerifiedPaid ? (
           <>
             <div className="relative mx-auto flex size-28 items-center justify-center">
-              {motionSafe && (
-                <Lottie
-                  animationData={successCheckLottie}
-                  loop={false}
-                  className="pointer-events-none absolute inset-0 size-28"
-                  aria-hidden="true"
-                />
-              )}
+              <LottieAnimation
+                animationData={successCheckLottie}
+                loop={false}
+                className="pointer-events-none absolute inset-0 size-28"
+              />
               <span className="relative z-10 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lift">
                 <CheckCircle2 className="size-9" aria-hidden="true" />
               </span>
