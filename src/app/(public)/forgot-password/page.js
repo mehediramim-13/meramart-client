@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import AuthShell from "@/components/auth/AuthShell";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
-import { requestPasswordReset } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { forgotPasswordSchema } from "@/lib/validators";
 
 export default function ForgotPasswordPage() {
@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
   async function onSubmit(values) {
     try {
       const redirectTo = `${window.location.origin}/reset-password`;
-      const res = await requestPasswordReset({
+      const res = await authClient.requestPasswordReset({
         email: values.email,
         redirectTo,
       });

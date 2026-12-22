@@ -11,7 +11,7 @@ import AuthShell from "@/components/auth/AuthShell";
 import PasswordChecklist from "@/components/auth/PasswordChecklist";
 import PasswordField from "@/components/ui/PasswordField";
 import Button from "@/components/ui/Button";
-import { resetPassword } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { resetPasswordSchema } from "@/lib/validators";
 
 function ResetPasswordContent() {
@@ -40,7 +40,7 @@ function ResetPasswordContent() {
     }
 
     try {
-      const res = await resetPassword({
+      const res = await authClient.resetPassword({
         newPassword: values.newPassword,
         token,
       });
