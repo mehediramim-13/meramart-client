@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -32,7 +31,6 @@ export default function ProductForm({
     register,
     handleSubmit,
     setValue,
-    reset,
     control,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -51,23 +49,6 @@ export default function ProductForm({
       isActive: initialValues?.isActive ?? true,
     },
   });
-
-  useEffect(() => {
-    if (!initialValues) return;
-    reset({
-      category:
-        initialValues?.category?._id || initialValues?.category || "",
-      name: initialValues?.name || "",
-      description: initialValues?.description || "",
-      image: initialValues?.image || "",
-      unit: initialValues?.unit || "",
-      price: initialValues?.price ?? "",
-      discountPrice: initialValues?.discountPrice ?? "",
-      stock: initialValues?.stock ?? 0,
-      isFeatured: initialValues?.isFeatured ?? false,
-      isActive: initialValues?.isActive ?? true,
-    });
-  }, [initialValues, reset]);
 
   const imageValue = useWatch({ control, name: "image" }) || "";
 

@@ -59,7 +59,7 @@ function CheckoutContent() {
     register,
     handleSubmit,
     setValue,
-    reset,
+    getValues,
     control,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -77,13 +77,10 @@ function CheckoutContent() {
 
   useEffect(() => {
     if (!user) return;
-    reset((prev) => ({
-      ...prev,
-      fullName: prev.fullName || user.name || "",
-      phone: prev.phone || user.phone || "",
-      address: prev.address || user.address || "",
-    }));
-  }, [user, reset]);
+    if (!getValues("fullName") && user.name) setValue("fullName", user.name);
+    if (!getValues("phone") && user.phone) setValue("phone", user.phone);
+    if (!getValues("address") && user.address) setValue("address", user.address);
+  }, [user, getValues, setValue]);
 
   const paymentMethod = useWatch({ control, name: "paymentMethod" });
 

@@ -429,6 +429,7 @@ export default function ManagerStorePage() {
       >
         {editTarget && (
           <ProductForm
+            key={String(editTarget._id)}
             storeName={storeName}
             initialValues={editTarget}
             submitLabel="Update Product"

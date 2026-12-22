@@ -358,7 +358,7 @@ export default function AdminOverviewPage() {
                       {st.name}
                     </p>
                     <p className="text-xs text-muted tabular-nums">
-                      {st.transactions} paid order(s)
+                      {st.paidOrders ?? st.transactions ?? 0} paid order(s)
                     </p>
                   </div>
                   <Badge tone="primary" className="tabular-nums">

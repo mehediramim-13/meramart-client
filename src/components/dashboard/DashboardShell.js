@@ -271,7 +271,7 @@ export default function DashboardShell({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">
           <div className="mx-auto w-full max-w-7xl">{children}</div>
         </main>
       </div>

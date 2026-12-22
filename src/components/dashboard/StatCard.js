@@ -40,10 +40,10 @@ export default function StatCard({
             {label}
           </p>
           <p className="font-display text-3xl font-bold leading-none text-foreground tabular-nums">
-            {motionSafe ? (
+            {motionSafe && Number.isFinite(num) && num > 2 ? (
               <CountUp
-                end={Number.isFinite(num) ? num : 0}
-                duration={0.95}
+                end={num}
+                duration={0.5}
                 separator=","
                 decimals={decimals}
                 prefix={prefix}
