@@ -1,15 +1,42 @@
+import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import ThemeProvider from "@/components/providers/ThemeProvider";
 import "./globals.css";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  display: "swap",
+  axes: ["opsz"],
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
 export const metadata = {
-  title: "MeraMart - Smart Grocery Marketplace & Delivery",
+  title: {
+    default: "MeraMart — Smart Grocery Marketplace & Delivery",
+    template: "%s | MeraMart",
+  },
   description:
-    "Shop fresh groceries from trusted local stores and get them delivered fast with MeraMart.",
+    "Shop fresh local groceries from trusted neighbourhood stores with fast doorstep delivery, real-time tracking, and smart AI assistance.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+  ),
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className="min-h-dvh antialiased">{children}</body>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${plusJakartaSans.variable}`}
+    >
+      <body className="min-h-dvh bg-background text-foreground antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }
