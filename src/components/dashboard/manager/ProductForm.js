@@ -47,6 +47,7 @@ export default function ProductForm({
       price: initialValues?.price ?? "",
       discountPrice: initialValues?.discountPrice ?? "",
       stock: initialValues?.stock ?? 0,
+      isFeatured: initialValues?.isFeatured ?? false,
       isActive: initialValues?.isActive ?? true,
     },
   });
@@ -63,6 +64,7 @@ export default function ProductForm({
       price: initialValues?.price ?? "",
       discountPrice: initialValues?.discountPrice ?? "",
       stock: initialValues?.stock ?? 0,
+      isFeatured: initialValues?.isFeatured ?? false,
       isActive: initialValues?.isActive ?? true,
     });
   }, [initialValues, reset]);
@@ -82,6 +84,7 @@ export default function ProductForm({
           ? null
           : Number(values.discountPrice),
       stock: Number(values.stock),
+      isFeatured: Boolean(values.isFeatured),
       isActive: Boolean(values.isActive),
     });
   }
@@ -199,14 +202,25 @@ export default function ProductForm({
             />
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              {...register("isActive")}
-            />
-            <span>Active and visible in public shop</span>
-          </label>
+          <div className="flex flex-wrap gap-6 pt-1">
+            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                {...register("isFeatured")}
+              />
+              <span>Mark as Featured Product</span>
+            </label>
+
+            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                {...register("isActive")}
+              />
+              <span>Active and visible in public shop</span>
+            </label>
+          </div>
         </div>
       </div>
 

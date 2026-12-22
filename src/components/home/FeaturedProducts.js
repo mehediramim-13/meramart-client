@@ -10,18 +10,15 @@ import ProductCard from "@/components/product/ProductCard";
 import ProductGrid, {
   ProductGridSkeleton,
 } from "@/components/product/ProductGrid";
-import { getProducts } from "@/services/catalog.service";
+import { getFeaturedProducts } from "@/services/catalog.service";
 import { queryKeys } from "@/lib/query-keys";
 import { getProductId } from "@/lib/format";
 
 export default function FeaturedProducts() {
-  const params = { sort: "rating", limit: 8, inStock: "true" };
-  const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: queryKeys.products(params),
-    queryFn: () => getProducts(params),
+  const { data: products = [], isLoading, isError, error, refetch } = useQuery({
+    queryKey: queryKeys.featuredProducts(8),
+    queryFn: () => getFeaturedProducts(8),
   });
-
-  const products = data?.products || [];
 
   return (
     <section className="section-y">
@@ -29,10 +26,10 @@ export default function FeaturedProducts() {
         <SectionHeading
           eyebrow="Fresh Picks"
           title="Featured Products"
-          description="Top-rated neighbourhood groceries stocked fresh and ready for fast delivery."
+          description="Handpicked featured groceries stocked fresh by trusted neighbourhood stores."
           action={
-            <Button variant="outline" href="/shop">
-              <span>Browse All</span>
+            <Button variant="outline" href="/shop?featured=true">
+              <span>View Featured</span>
               <ArrowRight className="arrow-nudge size-4" aria-hidden="true" />
             </Button>
           }
@@ -50,7 +47,7 @@ export default function FeaturedProducts() {
           <EmptyState
             icon={ShoppingBasket}
             title="No featured groceries yet"
-            description="Products from our partner stores will appear here as soon as they are stocked."
+            description="Featured items selected by our partner stores will appear here."
             actionLabel="Explore Shop"
             actionHref="/shop"
           />

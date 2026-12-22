@@ -61,6 +61,7 @@ function ShopContent() {
     maxPrice: filters.maxPrice || undefined,
     inStock: filters.inStock || undefined,
     discounted: filters.discounted || undefined,
+    featured: filters.featured || undefined,
     sort: filters.sort || "newest",
     page: filters.page,
     limit: 12,

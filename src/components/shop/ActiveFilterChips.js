@@ -70,6 +70,14 @@ export default function ActiveFilterChips({
     });
   }
 
+  if (filters.featured === "true") {
+    chips.push({
+      key: "featured",
+      label: "Featured only",
+      onRemove: () => onUpdate({ featured: "" }),
+    });
+  }
+
   if (filters.discounted === "true") {
     chips.push({
       key: "discounted",

@@ -165,7 +165,21 @@ export default function FilterPanel({
         </div>
       </div>
 
-      <div className="border-t border-border pt-5">
+      <div className="space-y-2.5 border-t border-border pt-5">
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-elevated/60 px-3.5 py-2.5">
+          <span className="text-sm font-medium text-foreground">
+            Featured only
+          </span>
+          <input
+            type="checkbox"
+            checked={filters.featured === "true"}
+            onChange={(e) =>
+              onUpdate({ featured: e.target.checked ? "true" : "" })
+            }
+            className="size-4 accent-primary"
+          />
+        </label>
+
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-elevated/60 px-3.5 py-2.5">
           <span className="text-sm font-medium text-foreground">
             Discounted items only

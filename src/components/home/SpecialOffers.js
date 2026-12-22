@@ -15,7 +15,7 @@ import { queryKeys } from "@/lib/query-keys";
 import { getProductId } from "@/lib/format";
 
 export default function SpecialOffers() {
-  const params = { discounted: "true", sort: "discount", limit: 4 };
+  const params = { discounted: "true", sort: "discount", limit: 8 };
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: queryKeys.products(params),
     queryFn: () => getProducts(params),
@@ -28,7 +28,7 @@ export default function SpecialOffers() {
       <div className="container-page space-y-10">
         <SectionHeading
           eyebrow="Limited Store Discounts"
-          title="Special Offers"
+          title="Active Discount Offers"
           description="Save on fresh produce and household essentials with direct store markdowns."
           action={
             <Button variant="accent" href="/shop?discounted=true">
@@ -39,7 +39,7 @@ export default function SpecialOffers() {
         />
 
         {isLoading ? (
-          <ProductGridSkeleton count={4} />
+          <ProductGridSkeleton count={8} />
         ) : isError ? (
           <ErrorState
             title="Could not load special offers"

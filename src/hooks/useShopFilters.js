@@ -17,6 +17,7 @@ export function useShopFilters() {
       maxPrice: searchParams?.get("maxPrice") || "",
       inStock: searchParams?.get("inStock") || "",
       discounted: searchParams?.get("discounted") || "",
+      featured: searchParams?.get("featured") || "",
       sort: searchParams?.get("sort") || "newest",
       page: Math.max(1, Number(searchParams?.get("page") || 1) || 1),
     }),
@@ -62,6 +63,7 @@ export function useShopFilters() {
     if (filters.minPrice || filters.maxPrice) count += 1;
     if (filters.inStock) count += 1;
     if (filters.discounted === "true") count += 1;
+    if (filters.featured === "true") count += 1;
     return count;
   }, [filters]);
 

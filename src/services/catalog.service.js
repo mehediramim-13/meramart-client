@@ -18,6 +18,13 @@ export async function getProducts(params = {}) {
   };
 }
 
+export async function getFeaturedProducts(limit = 8) {
+  const { data } = await apiFetch("/products/featured", {
+    params: { limit },
+  });
+  return Array.isArray(data) ? data : [];
+}
+
 export async function getProductById(id) {
   const { data } = await apiFetch(`/products/${id}`);
   return data;

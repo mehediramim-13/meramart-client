@@ -8,6 +8,7 @@ import {
   Pencil,
   PlusCircle,
   Search,
+  Star,
   Trash2,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -37,9 +38,11 @@ export default function ManagerStorePage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState("");
+  const [featuredFilter, setFeaturedFilter] = useState("");
   const [page, setPage] = useState(1);
   const [editTarget, setEditTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [togglingFeaturedId, setTogglingFeaturedId] = useState(null);
 
   const overviewQuery = useQuery({
     queryKey: queryKeys.managerOverview,
@@ -49,6 +52,7 @@ export default function ManagerStorePage() {
   const params = {
     search: search.trim() || undefined,
     inStock: stockFilter || undefined,
+    featured: featuredFilter || undefined,
     page,
     limit: 12,
   };
@@ -69,6 +73,24 @@ export default function ManagerStorePage() {
     onError: (err) => {
       toast.error(err?.message || "Could not update product");
     },
+  });
+
+  const toggleFeaturedMutation = useMutation({
+    mutationFn: ({ id, isFeatured }) =>
+      updateManagerProduct({ id, payload: { isFeatured } }),
+    onSuccess: (updated) => {
+      toast.success(
+        updated?.isFeatured
+          ? "Marked as featured product"
+          : "Removed from featured products"
+      );
+      queryClient.invalidateQueries({ queryKey: ["manager"] });
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Could not update featured status");
+    },
+    onSettled: () => setTogglingFeaturedId(null),
   });
 
   const deleteMutation = useMutation({
@@ -130,7 +152,21 @@ export default function ManagerStorePage() {
             { value: "true", label: "In Stock Only" },
             { value: "false", label: "Out of Stock" },
           ]}
-          className="sm:w-52"
+          className="sm:w-48"
+        />
+        <Select
+          aria-label="Filter by featured"
+          value={featuredFilter}
+          onChange={(e) => {
+            setFeaturedFilter(e.target.value);
+            setPage(1);
+          }}
+          options={[
+            { value: "", label: "All Products" },
+            { value: "true", label: "Featured Only" },
+            { value: "false", label: "Non-Featured" },
+          ]}
+          className="sm:w-44"
         />
       </Card>
 
@@ -160,6 +196,7 @@ export default function ManagerStorePage() {
                   <th className="px-4 py-3.5">Category</th>
                   <th className="px-4 py-3.5">Price</th>
                   <th className="px-4 py-3.5">Stock</th>
+                  <th className="px-4 py-3.5">Featured</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
@@ -219,6 +256,36 @@ export default function ManagerStorePage() {
                           </span>
                           <StatusBadge status={stockState} />
                         </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <button
+                          type="button"
+                          disabled={togglingFeaturedId === id}
+                          onClick={() => {
+                            setTogglingFeaturedId(id);
+                            toggleFeaturedMutation.mutate({
+                              id,
+                              isFeatured: !p.isFeatured,
+                            });
+                          }}
+                          aria-label={
+                            p.isFeatured
+                              ? `Unfeature ${p.name}`
+                              : `Feature ${p.name}`
+                          }
+                          aria-pressed={Boolean(p.isFeatured)}
+                          className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                            p.isFeatured
+                              ? "border-accent/40 bg-accent-soft text-accent-text"
+                              : "border-border bg-elevated text-muted hover:border-accent/40 hover:text-foreground"
+                          }`}
+                        >
+                          <Star
+                            className={`size-3.5 ${p.isFeatured ? "fill-current" : ""}`}
+                            aria-hidden="true"
+                          />
+                          <span>{p.isFeatured ? "Featured" : "Standard"}</span>
+                        </button>
                       </td>
                       <td className="px-4 py-3.5">
                         <StatusBadge
@@ -297,6 +364,29 @@ export default function ManagerStorePage() {
                               : "In Stock"
                         }
                       />
+                      <button
+                        type="button"
+                        disabled={togglingFeaturedId === String(p._id)}
+                        onClick={() => {
+                          const pid = String(p._id);
+                          setTogglingFeaturedId(pid);
+                          toggleFeaturedMutation.mutate({
+                            id: pid,
+                            isFeatured: !p.isFeatured,
+                          });
+                        }}
+                        className={`inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold ${
+                          p.isFeatured
+                            ? "border-accent/40 bg-accent-soft text-accent-text"
+                            : "border-border bg-elevated text-muted"
+                        }`}
+                      >
+                        <Star
+                          className={`size-3 ${p.isFeatured ? "fill-current" : ""}`}
+                          aria-hidden="true"
+                        />
+                        {p.isFeatured ? "Featured" : "Feature"}
+                      </button>
                       <span className="text-xs text-muted tabular-nums">
                         Qty: {p.stock}
                       </span>

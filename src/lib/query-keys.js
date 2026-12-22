@@ -2,8 +2,12 @@ export const queryKeys = {
   stores: ["stores"],
   categories: ["categories"],
   products: (params) => ["products", params || {}],
+  featuredProducts: (limit = 8) => ["products", "featured", limit],
   product: (id) => ["product", String(id)],
   productReviews: (id, page = 1) => ["product-reviews", String(id), page],
+
+  userProfile: ["users", "profile"],
+  customerOverview: ["users", "overview"],
 
   cart: ["cart"],
   wishlist: ["wishlist"],
