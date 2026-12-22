@@ -26,9 +26,9 @@ export default function EmptyState({
         <LottieAnimation
           animationData={emptyBasketLottie}
           loop
-          className="pointer-events-none absolute inset-0 size-28"
+          className="absolute inset-0 size-28"
         />
-        <span className="relative z-10 flex size-14 items-center justify-center rounded-2xl border border-border bg-surface text-primary shadow-soft">
+        <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-2xl border border-border bg-surface text-primary shadow-soft">
           <Icon className="size-7" aria-hidden="true" />
         </span>
       </div>

@@ -118,9 +118,9 @@ function PaymentSuccessContent() {
               <LottieAnimation
                 animationData={successCheckLottie}
                 loop={false}
-                className="pointer-events-none absolute inset-0 size-28"
+                className="absolute inset-0 size-28"
               />
-              <span className="relative z-10 flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lift">
+              <span className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lift">
                 <CheckCircle2 className="size-9" aria-hidden="true" />
               </span>
             </div>

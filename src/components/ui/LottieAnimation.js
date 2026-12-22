@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMotionSafe } from "@/hooks/useMotionSafe";
+import { cn } from "@/lib/cn";
 
 const LottieSvg = dynamic(
   () => import("lottie-react").then((mod) => mod.LottieSvg),
@@ -17,12 +18,16 @@ export default function LottieAnimation({
   if (!motionSafe || !animationData) return null;
 
   return (
-    <LottieSvg
-      src={animationData}
-      autoplay
-      loop={loop}
-      className={className}
+    <div
       aria-hidden="true"
-    />
+      className={cn("pointer-events-none overflow-hidden", className)}
+    >
+      <LottieSvg
+        src={animationData}
+        autoplay
+        loop={loop}
+        className="size-full"
+      />
+    </div>
   );
 }

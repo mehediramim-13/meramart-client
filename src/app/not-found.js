@@ -17,9 +17,9 @@ export default function NotFound() {
         <LottieAnimation
           animationData={emptyBasketLottie}
           loop
-          className="pointer-events-none absolute inset-0 size-36"
+          className="absolute inset-0 size-36"
         />
-        <span className="relative z-10 flex size-16 items-center justify-center rounded-3xl border border-border bg-surface text-primary shadow-lift">
+        <span className="relative z-10 flex size-16 shrink-0 items-center justify-center rounded-3xl border border-border bg-surface text-primary shadow-lift">
           <Compass className="size-8" aria-hidden="true" />
         </span>
       </div>
