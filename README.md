@@ -4,7 +4,7 @@ MeraMart is a full-featured, multi-store online grocery marketplace and delivery
 
 ## Live URL
 
-- **Production:** `https://meramart.vercel.app` *(update with your deployed Vercel URL)*
+- **Production:** `https://meramart-client.vercel.app/`
 
 ## Key Features
 
