@@ -1,10 +1,20 @@
 import { apiFetch } from "@/lib/api";
 
-export async function updateProfile(payload) {
+export async function getProfile() {
+  const { data } = await apiFetch("/users/profile");
+  return data;
+}
+
+export async function updateProfile({ name, phone, address, image }) {
   const { data } = await apiFetch("/users/profile", {
     method: "PATCH",
-    body: payload,
+    body: { name, phone, address, image },
   });
+  return data;
+}
+
+export async function getCustomerOverview() {
+  const { data } = await apiFetch("/users/overview");
   return data;
 }
 

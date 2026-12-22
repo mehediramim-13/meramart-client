@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -21,18 +22,26 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import ImageUpload from "@/components/ui/ImageUpload";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { authClient, useSession } from "@/lib/auth-client";
+import Skeleton from "@/components/ui/Skeleton";
+import ErrorState from "@/components/ui/ErrorState";
+import { authClient } from "@/lib/auth-client";
 import { ROLE_LABELS } from "@/lib/constants";
 import { getInitials } from "@/lib/format";
+import { queryKeys } from "@/lib/query-keys";
 import { profileSchema } from "@/lib/validators";
-import { updateProfile } from "@/services/users.service";
+import { getProfile, updateProfile } from "@/services/users.service";
 
 export default function ProfilePage() {
-  const { data: session } = useSession();
-  const user = session?.user;
-
+  const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  const profileQuery = useQuery({
+    queryKey: queryKeys.userProfile,
+    queryFn: getProfile,
+  });
+
+  const profile = profileQuery.data;
 
   useEffect(() => {
     if (!savedSuccess) return;
@@ -53,35 +62,35 @@ export default function ProfilePage() {
   } = useForm({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: user?.name || "",
-      phone: user?.phone || "",
-      address: user?.address || "",
-      image: user?.image || "",
+      name: "",
+      phone: "",
+      address: "",
+      image: "",
     },
   });
 
   useEffect(() => {
-    if (!user) return;
+    if (!profile) return;
     reset({
-      name: user.name || "",
-      phone: user.phone || "",
-      address: user.address || "",
-      image: user.image || "",
+      name: profile.name || "",
+      phone: profile.phone || "",
+      address: profile.address || "",
+      image: profile.image || "",
     });
-  }, [user, reset]);
+  }, [profile, reset]);
 
   const avatarDraft = useWatch({ control, name: "image" }) || "";
 
   async function onSubmit(values) {
     try {
-      await updateProfile({
+      const updated = await updateProfile({
         name: values.name,
         phone: values.phone,
         address: values.address,
         image: values.image,
       });
 
-      // Refresh Better Auth client session so navbar/sidebar reflect updated profile immediately
+      queryClient.setQueryData(queryKeys.userProfile, updated);
       await authClient.getSession({ query: { disableCookieCache: true } });
 
       setSavedSuccess(true);
@@ -91,7 +100,28 @@ export default function ProfilePage() {
     }
   }
 
-  if (!user) return null;
+  if (profileQuery.isLoading) {
+    return (
+      <div className="space-y-8">
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Skeleton className="h-44 w-full rounded-2xl" />
+          <Skeleton className="h-44 w-full rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (profileQuery.isError || !profile) {
+    return (
+      <ErrorState
+        title="Could not load your profile"
+        message={profileQuery.error?.message}
+        onRetry={profileQuery.refetch}
+      />
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -111,10 +141,10 @@ export default function ProfilePage() {
               variant="outline"
               onClick={() => {
                 reset({
-                  name: user.name || "",
-                  phone: user.phone || "",
-                  address: user.address || "",
-                  image: user.image || "",
+                  name: profile.name || "",
+                  phone: profile.phone || "",
+                  address: profile.address || "",
+                  image: profile.image || "",
                 });
                 setEditing(false);
               }}
@@ -138,10 +168,10 @@ export default function ProfilePage() {
           <div className="-mt-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <div className="relative size-28 shrink-0 overflow-hidden rounded-3xl border-4 border-surface bg-primary shadow-lift ring-2 ring-accent/40">
-                {user.image ? (
+                {profile.image ? (
                   <Image
-                    src={user.image}
-                    alt={user.name || "Avatar"}
+                    src={profile.image}
+                    alt={profile.name || "Avatar"}
                     fill
                     sizes="112px"
                     unoptimized
@@ -149,7 +179,7 @@ export default function ProfilePage() {
                   />
                 ) : (
                   <span className="flex size-full items-center justify-center font-display text-3xl font-bold text-primary-foreground">
-                    {getInitials(user.name)}
+                    {getInitials(profile.name)}
                   </span>
                 )}
               </div>
@@ -157,13 +187,13 @@ export default function ProfilePage() {
               <div className="space-y-1.5 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-display text-2xl font-bold text-foreground">
-                    {user.name}
+                    {profile.name}
                   </h2>
                   <Badge tone="primary">
-                    {ROLE_LABELS[user.role] || user.role}
+                    {ROLE_LABELS[profile.role] || profile.role}
                   </Badge>
                 </div>
-                <p className="text-sm text-muted">{user.email}</p>
+                <p className="text-sm text-muted">{profile.email}</p>
               </div>
             </div>
           </div>
@@ -205,7 +235,7 @@ export default function ProfilePage() {
                 <Input
                   label="Email address"
                   icon={Mail}
-                  value={user.email || ""}
+                  value={profile.email || ""}
                   disabled
                   hint="Your sign-in email cannot be changed."
                 />
@@ -260,22 +290,28 @@ export default function ProfilePage() {
                 <User className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <dt className="text-xs text-muted">Full Name</dt>
-                  <dd className="font-semibold text-foreground">{user.name}</dd>
+                  <dd className="font-semibold text-foreground">
+                    {profile.name}
+                  </dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <dt className="text-xs text-muted">Email</dt>
-                  <dd className="font-semibold text-foreground">{user.email}</dd>
+                  <dd className="font-semibold text-foreground">
+                    {profile.email}
+                  </dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Shield className="mt-0.5 size-4 shrink-0 text-primary" />
                 <div>
                   <dt className="text-xs text-muted">Role</dt>
-                  <dd className="font-semibold text-foreground">
-                    {ROLE_LABELS[user.role] || user.role}
+                  <dd className="mt-0.5">
+                    <Badge tone="primary">
+                      {ROLE_LABELS[profile.role] || profile.role}
+                    </Badge>
                   </dd>
                 </div>
               </div>
@@ -292,7 +328,7 @@ export default function ProfilePage() {
                 <div>
                   <dt className="text-xs text-muted">Phone Number</dt>
                   <dd className="font-semibold text-foreground">
-                    {user.phone || "Not added yet"}
+                    {profile.phone || "Not added yet"}
                   </dd>
                 </div>
               </div>
@@ -301,7 +337,7 @@ export default function ProfilePage() {
                 <div>
                   <dt className="text-xs text-muted">Address</dt>
                   <dd className="font-semibold text-foreground">
-                    {user.address || "Not added yet"}
+                    {profile.address || "Not added yet"}
                   </dd>
                 </div>
               </div>
