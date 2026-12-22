@@ -30,6 +30,7 @@ import {
 } from "@/lib/constants";
 import { getInitials } from "@/lib/format";
 import { useCart } from "@/hooks/useCart";
+import { useMounted } from "@/hooks/useMounted";
 import { useScrolled } from "@/hooks/useScrolled";
 import { cn } from "@/lib/cn";
 
@@ -38,13 +39,16 @@ export default function Navbar() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const scrolled = useScrolled(18);
+  const mounted = useMounted();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const { data: session, isPending } = useSession();
-  const user = session?.user;
+  const user = mounted ? session?.user : null;
+  const authLoading = !mounted || isPending;
   const role = user?.role || ROLES.CUSTOMER;
   const dashboardHref = getRoleDashboardPath(role);
-  const { itemCount } = useCart();
+  const { itemCount: rawCartCount } = useCart();
+  const itemCount = mounted ? rawCartCount : 0;
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -54,12 +58,12 @@ export default function Navbar() {
 
   async function handleLogout() {
     try {
+      await queryClient.cancelQueries();
       await signOut();
-      queryClient.clear();
+      queryClient.removeQueries();
       toast.success("Signed out successfully");
       setMobileOpen(false);
-      router.push("/");
-      router.refresh();
+      router.replace("/");
     } catch {
       toast.error("Could not sign out. Please try again.");
     }
@@ -155,7 +159,7 @@ export default function Navbar() {
             )}
 
             <div className="hidden items-center gap-2 md:flex">
-              {isPending ? (
+              {authLoading ? (
                 <div className="h-11 w-28 animate-pulse rounded-xl bg-skeleton" />
               ) : user ? (
                 <Dropdown

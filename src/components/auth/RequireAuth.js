@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
+import { useMounted } from "@/hooks/useMounted";
 import { getRoleDashboardPath, ROLE_LABELS } from "@/lib/constants";
 import Button from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
@@ -20,6 +21,7 @@ export default function RequireAuth({
   children,
   fallback,
 }) {
+  const mounted = useMounted();
   const { data: session, isPending } = useSession();
   const router = useRouter();
   const pathname = usePathname();
@@ -31,13 +33,13 @@ export default function RequireAuth({
 
   useEffect(() => {
     // Never redirect while Better Auth session is still resolving (prevents reload logout flash)
-    if (isPending) return;
+    if (!mounted || isPending) return;
     if (!user) {
       router.replace(`/login?redirect=${encodeURIComponent(fullPath)}`);
     }
-  }, [isPending, user, router, fullPath]);
+  }, [mounted, isPending, user, router, fullPath]);
 
-  if (isPending || !user) {
+  if (!mounted || isPending || !user) {
     if (fallback) return fallback;
     return (
       <div className="container-page py-12">

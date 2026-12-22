@@ -34,7 +34,10 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${fraunces.variable} ${plusJakartaSans.variable}`}
     >
-      <body className="min-h-dvh bg-background text-foreground antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-dvh bg-background text-foreground antialiased"
+      >
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

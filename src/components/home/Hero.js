@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useMotionSafe } from "@/hooks/useMotionSafe";
+import { useMounted } from "@/hooks/useMounted";
 import { cn } from "@/lib/cn";
 
 gsap.registerPlugin(useGSAP);
@@ -220,6 +221,7 @@ function HeroArtwork({ variant }) {
 }
 
 export default function Hero() {
+  const mounted = useMounted();
   const motionSafe = useMotionSafe();
   const containerRef = useRef(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -393,8 +395,8 @@ export default function Hero() {
                           width: "100%",
                           transformOrigin: "left",
                           animation:
-                            motionSafe && !paused
-                              ? "heroProgress 5.6s linear forwards"
+                            mounted && motionSafe && !paused
+                              ? "hero-progress 5.6s linear forwards"
                               : "none",
                         }}
                       />
@@ -428,17 +430,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes heroProgress {
-          from {
-            transform: scaleX(0);
-          }
-          to {
-            transform: scaleX(1);
-          }
-        }
-      `}</style>
     </section>
   );
 }
