@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Power, Store, UserCog } from "lucide-react";
 import toast from "react-hot-toast";
@@ -8,22 +9,36 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
+import Select from "@/components/ui/Select";
 import StatusBadge from "@/components/ui/StatusBadge";
+import Modal from "@/components/ui/Modal";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { TableRowSkeleton } from "@/components/ui/Skeleton";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorState from "@/components/ui/ErrorState";
-import { getAdminManagers, updateUserStatus } from "@/services/admin.service";
+import {
+  getAdminManagers,
+  getAdminStores,
+  updateAdminStore,
+  updateUserStatus,
+} from "@/services/admin.service";
 import { queryKeys } from "@/lib/query-keys";
 import { formatDate, getInitials } from "@/lib/format";
 
 export default function AdminManagersPage() {
   const queryClient = useQueryClient();
   const [toggleTarget, setToggleTarget] = useState(null);
+  const [assignTarget, setAssignTarget] = useState(null);
+  const [selectedStoreId, setSelectedStoreId] = useState("");
 
   const managersQuery = useQuery({
     queryKey: queryKeys.adminManagers,
     queryFn: getAdminManagers,
+  });
+
+  const storesQuery = useQuery({
+    queryKey: queryKeys.adminStores({ page: 1, limit: 100 }),
+    queryFn: () => getAdminStores({ page: 1, limit: 100 }),
   });
 
   const statusMutation = useMutation({
@@ -40,15 +55,63 @@ export default function AdminManagersPage() {
     },
   });
 
+  const assignMutation = useMutation({
+    mutationFn: async ({ manager, nextStoreId }) => {
+      const currentStoreId = manager.store?._id
+        ? String(manager.store._id)
+        : "";
+
+      if (currentStoreId && currentStoreId !== nextStoreId) {
+        await updateAdminStore({
+          id: currentStoreId,
+          payload: { manager: null },
+        });
+      }
+
+      if (nextStoreId && nextStoreId !== currentStoreId) {
+        await updateAdminStore({
+          id: nextStoreId,
+          payload: { manager: manager.id },
+        });
+      }
+    },
+    onSuccess: () => {
+      toast.success(
+        selectedStoreId
+          ? `Assigned store to ${assignTarget?.name}`
+          : `Unassigned ${assignTarget?.name} from store`
+      );
+      setAssignTarget(null);
+      setSelectedStoreId("");
+      queryClient.invalidateQueries({ queryKey: ["admin"] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+    },
+    onError: (err) => {
+      toast.error(err?.message || "Could not assign store");
+    },
+  });
+
+  function openAssignModal(mgr) {
+    setAssignTarget(mgr);
+    setSelectedStoreId(mgr.store?._id ? String(mgr.store._id) : "");
+  }
+
   const managers = managersQuery.data || [];
+  const stores = storesQuery.data?.stores || [];
 
   return (
     <div className="space-y-8">
       <SectionHeading
         eyebrow="Partner Team"
         title="Store Managers"
-        description="Review registered store managers, see their assigned stores, and activate or deactivate accounts."
+        description="Review registered store managers, assign them to stores, and activate or deactivate accounts."
         size="md"
+        action={
+          <Button href="/dashboard/admin/stores" variant="outline">
+            <Store className="size-4" aria-hidden="true" />
+            Manage Stores
+          </Button>
+        }
       />
 
       {managersQuery.isLoading ? (
@@ -75,7 +138,7 @@ export default function AdminManagersPage() {
                   <th className="px-4 py-3.5">Assigned Store</th>
                   <th className="px-4 py-3.5">Joined</th>
                   <th className="px-4 py-3.5">Status</th>
-                  <th className="px-5 py-3.5 text-right">Action</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -115,20 +178,31 @@ export default function AdminManagersPage() {
                         status={mgr.isActive ? "Active" : "Inactive"}
                       />
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <Button
-                        variant={mgr.isActive ? "outline" : "primary"}
-                        size="sm"
-                        onClick={() => setToggleTarget(mgr)}
-                        className={
-                          mgr.isActive
-                            ? "border-danger/40 text-danger hover:border-danger hover:bg-danger/10 hover:text-danger"
-                            : ""
-                        }
-                      >
-                        <Power className="size-3.5" aria-hidden="true" />
-                        {mgr.isActive ? "Deactivate" : "Activate"}
-                      </Button>
+                    <td className="px-5 py-3.5">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={!mgr.isActive}
+                          onClick={() => openAssignModal(mgr)}
+                        >
+                          <Store className="size-3.5" aria-hidden="true" />
+                          {mgr.store ? "Change Store" : "Assign Store"}
+                        </Button>
+                        <Button
+                          variant={mgr.isActive ? "outline" : "primary"}
+                          size="sm"
+                          onClick={() => setToggleTarget(mgr)}
+                          className={
+                            mgr.isActive
+                              ? "border-danger/40 text-danger hover:border-danger hover:bg-danger/10 hover:text-danger"
+                              : ""
+                          }
+                        >
+                          <Power className="size-3.5" aria-hidden="true" />
+                          {mgr.isActive ? "Deactivate" : "Activate"}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -152,19 +226,92 @@ export default function AdminManagersPage() {
                   ) : (
                     <Badge tone="neutral">Unassigned</Badge>
                   )}
-                  <Button
-                    variant={mgr.isActive ? "danger" : "primary"}
-                    size="sm"
-                    onClick={() => setToggleTarget(mgr)}
-                  >
-                    {mgr.isActive ? "Deactivate" : "Activate"}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!mgr.isActive}
+                      onClick={() => openAssignModal(mgr)}
+                    >
+                      {mgr.store ? "Change Store" : "Assign Store"}
+                    </Button>
+                    <Button
+                      variant={mgr.isActive ? "danger" : "primary"}
+                      size="sm"
+                      onClick={() => setToggleTarget(mgr)}
+                    >
+                      {mgr.isActive ? "Deactivate" : "Activate"}
+                    </Button>
+                  </div>
                 </div>
               </Card>
             ))}
           </div>
         </>
       )}
+
+      <Modal
+        open={Boolean(assignTarget)}
+        onClose={() => setAssignTarget(null)}
+        title={`Assign Store to ${assignTarget?.name || "Manager"}`}
+        description="Each store has one active manager. Pick an available store below or create a new store first."
+        size="sm"
+        footer={
+          <>
+            <Button
+              variant="outline"
+              onClick={() => setAssignTarget(null)}
+              disabled={assignMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              loading={assignMutation.isPending}
+              onClick={() => {
+                if (!assignTarget) return;
+                assignMutation.mutate({
+                  manager: assignTarget,
+                  nextStoreId: selectedStoreId,
+                });
+              }}
+            >
+              Save Assignment
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Select
+            label="Store"
+            icon={Store}
+            value={selectedStoreId}
+            onChange={(e) => setSelectedStoreId(e.target.value)}
+            placeholder="Unassigned (no store)"
+            options={stores.map((st) => {
+              const currentMgrName =
+                st.manager && String(st.manager._id) !== assignTarget?.id
+                  ? ` — currently ${st.manager.name}`
+                  : st.manager
+                    ? " — current store"
+                    : " — available";
+              return {
+                value: String(st._id),
+                label: `${st.name}${currentMgrName}`,
+              };
+            })}
+          />
+          <p className="text-xs text-muted">
+            Need a brand new store for {assignTarget?.name}?{" "}
+            <Link
+              href="/dashboard/admin/stores"
+              className="font-semibold text-primary hover:underline"
+            >
+              Create one in Stores &rarr;
+            </Link>
+          </p>
+        </div>
+      </Modal>
 
       <ConfirmDialog
         open={Boolean(toggleTarget)}
